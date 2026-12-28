@@ -251,6 +251,12 @@ def patch_list():
 
   # still haphazardly adding this
   extra_patches = [
+    # probably a fix for #60
+    'echo "🐍 Installing Python 3.10 ..."',
+    'sudo add-apt-repository -y ppa:deadsnakes/ppa >> install.log 2>&1',
+    'sudo apt-get update -qq >> install.log 2>&1',
+    'sudo apt-get install -y python3.10 python3.10-dev python3.10-distutils python3.10-venv >> install.log 2>&1',
+    
     # should hopefully resolve #55
     'echo "🐍 Changing python version to 3.10.12..."',
     'sudo update-alternatives --install /usr/bin/python3 python3 /usr/bin/python3.10 10',
@@ -261,36 +267,36 @@ def patch_list():
     'sudo apt-get install -y wget build-essential >> install.log',
     'wget https://bootstrap.pypa.io/get-pip.py -q',
     'sudo /usr/bin/python3.10 get-pip.py --force-reinstall >> install.log',
-    'pip --version',
+    'python3.10 -m pip --version',
 
     'echo "🩹 Applying Colab memory patches..."',
     'wget -q https://github.com/camenduru/gperftools/releases/download/v1.0/libtcmalloc_minimal.so.4 -O /content/libtcmalloc_minimal.so.4',
 
     'echo "🩹 Applying httpx fix for new Colab version..."',
     # https://github.com/NUROISEA/anime-webui-colab/issues/35#issuecomment-1801356768
-    'pip install -q httpx==0.24.1 >> install.log', 
+    'python3.10 -m pip install -q httpx==0.24.1 >> install.log', 
 
     # TODO: remove this after this is resolved in main webui repo
     'echo "🩹 Applying TEMPORARY fix for #53..."',
     'echo "🔗 https://github.com/NUROISEA/anime-webui-colab/issues/53"',
     # https://github.com/AUTOMATIC1111/stable-diffusion-webui/issues/16732#issuecomment-2553646760,
-    'pip uninstall wandb -y >> install.log',
-    'pip install -q wandb==0.15.12 >> install.log',
+    'python3.10 -m pip uninstall wandb -y >> install.log',
+    'python3.10 -m pip install -q wandb==0.15.12 >> install.log',
 
     'echo "🩹 Applying TEMPORARY(?) fix for #59..."',
     'echo "🔗 https://github.com/NUROISEA/anime-webui-colab/issues/59"',
     'echo "🔔 THIS WILL TAKE A WHILE 4-8 mins!!"',
     'echo "📂 Check /content/install.log to see the logs"',
-    'pip install --force-reinstall setuptools==75.2.0 wheel==0.46.3 >> install.log',
-    'pip install https://github.com/openai/CLIP/archive/d50d76daa670286dd6cacf3bcd80b5e4823fc8e1.zip --no-build-isolation >> install.log',
+    'python3.10 -m pip install --force-reinstall setuptools==75.2.0 wheel==0.46.3 >> install.log',
+    'python3.10 -m pip install https://github.com/openai/CLIP/archive/d50d76daa670286dd6cacf3bcd80b5e4823fc8e1.zip --no-build-isolation >> install.log',
   ]
 
   if chosen_webui_version in ['stable']:
     extra_patches += [
       'echo "🩹 Applying torch/xformers fix for new Colab version..."',
       # https://github.com/NUROISEA/anime-webui-colab/issues/39#issuecomment-2002471138
-      'pip uninstall torch xformers -y',
-      'python -m pip install -q torch==2.0.1 torchvision==0.15.2 --extra-index-url https://download.pytorch.org/whl/cu118 xformers==0.0.21',
+      'python3.10 -m pip uninstall torch xformers -y',
+      'python3.10 -m pip install -q torch==2.0.1 torchvision==0.15.2 --extra-index-url https://download.pytorch.org/whl/cu118 xformers==0.0.21',
     ]
 
   return p_list + extra_patches
