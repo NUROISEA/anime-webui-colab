@@ -244,28 +244,40 @@ def patch_list():
     # https://github.com/NUROISEA/anime-webui-colab/issues/35#issuecomment-1801356768
     'python3.10 -m pip install -q httpx==0.24.1 >> install.log', 
 
-    # TODO: remove this after this is resolved in main webui repo
-    'echo "🩹 Applying TEMPORARY fix for #53..."',
-    'echo "🔗 https://github.com/NUROISEA/anime-webui-colab/issues/53"',
+    # https://github.com/NUROISEA/anime-webui-colab/issues/53
     # https://github.com/AUTOMATIC1111/stable-diffusion-webui/issues/16732#issuecomment-2553646760,
     'python3.10 -m pip uninstall wandb -y >> install.log',
-    'python3.10 -m pip install -q wandb==0.15.12 >> install.log',
+    # removed installation, as wandb is not needed
 
-    'echo "🩹 Applying TEMPORARY(?) fix for #59..."',
+    'echo "🩹 Applying fix for #59..."',
     'echo "🔗 https://github.com/NUROISEA/anime-webui-colab/issues/59"',
-    'echo "🔔 THIS WILL TAKE A WHILE 4-8 mins!!"',
+    'echo "🔔 THIS WILL TAKE A WHILE 4-8 mins!! (or less 😉)"',
     'echo "📂 Check /content/install.log to see the logs"',
-    'python3.10 -m pip install --force-reinstall setuptools==75.2.0 wheel==0.46.3 >> install.log',
-    'python3.10 -m pip install https://github.com/openai/CLIP/archive/d50d76daa670286dd6cacf3bcd80b5e4823fc8e1.zip --no-build-isolation >> install.log',
+    'python3.10 -m pip install --force-reinstall --no-deps setuptools==75.2.0 wheel==0.46.3 >> install.log',
+
+    'echo "🔧 Installing uv..."',
+    'python3.10 -m pip install -q uv >> install.log 2>&1',
+
+    'echo "🔧 Installing torch and related pkgs with uv..."',
+    'uv pip install --python /usr/bin/python3.10 --break-system-packages torch==2.1.2+cu121 torchvision==0.16.2+cu121 numpy==1.26.2 pillow==9.5.0 --extra-index-url https://download.pytorch.org/whl/cu121 >> install.log 2>&1',
+
+    'echo "🔧 Installing openai/CLIP..."',
+    'python3.10 -m pip install ftfy regex tqdm >> install.log 2>&1',
+    'python3.10 -m pip install https://github.com/openai/CLIP/archive/d50d76daa670286dd6cacf3bcd80b5e4823fc8e1.zip --no-build-isolation --no-deps >> install.log 2>&1',
   ]
 
   if chosen_webui_version in ['stable']:
     extra_patches += [
-      'echo "🩹 Applying torch/xformers fix for new Colab version..."',
+      'echo "🩹 Applying torch/xformers fix for new Colab version (for stable webui version)..."',
       # https://github.com/NUROISEA/anime-webui-colab/issues/39#issuecomment-2002471138
       'python3.10 -m pip uninstall torch xformers -y',
       'python3.10 -m pip install -q torch==2.0.1 torchvision==0.15.2 --extra-index-url https://download.pytorch.org/whl/cu118 xformers==0.0.21',
     ]
+
+  extra_patches += [
+    'echo "🔧 Preemptively installing webui requirements with uv..."',
+    f'uv pip install --python /usr/bin/python3.10 --break-system-packages -r {web_ui_folder}/requirements_versions.txt >> install.log 2>&1'
+  ]
 
   return p_list + extra_patches
 
