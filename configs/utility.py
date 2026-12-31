@@ -226,12 +226,12 @@ def patch_list():
     'sudo apt-get install -y python3.10 python3.10-dev python3.10-distutils python3.10-venv >> install.log 2>&1',
     
     # should hopefully resolve #55
-    'echo "🐍 Changing python version to 3.10.12..."',
+    'echo "🐍 Changing python version to 3.10.xx..."',
     'sudo update-alternatives --install /usr/bin/python3 python3 /usr/bin/python3.10 10',
     'echo 0 | sudo update-alternatives --config python3',
     'echo ""',
     'python --version',
-    'echo "🐍 Installing pip for python 3.10.12..."',
+    'echo "🐍 Installing pip for python 3.10.xx..."',
     'sudo apt-get install -y wget build-essential >> install.log',
     'wget https://bootstrap.pypa.io/get-pip.py -q',
     'sudo /usr/bin/python3.10 get-pip.py --force-reinstall >> install.log',
