@@ -4,17 +4,14 @@ import json
 import os
 import subprocess
 import shlex
-import hashlib
 from datetime import datetime,timezone
 
-logged_keys = []
 models_downloaded = []
 
 has_run = False
 mounted_gdrive = False
 installed_aria2 = False
 controlnet_installed = False
-disabled_logging = False
 
 chosen_webui_version = 'stable'
 chosen_extension_version = 'stable'
@@ -44,31 +41,6 @@ def run_shell(command):
   shlex_command = shlex.split(command)
   _ = subprocess.run(shlex_command)
 
-def log_usage(key):
-  global disabled_logging, logged_keys
-
-  if disabled_logging:
-    return
-
-  if key in logged_keys:
-    return
-  
-  logged_keys.append(key)
-
-  def to_md5(str):
-    return hashlib.md5(str.encode('utf-8')).hexdigest()
-
-  namespace = to_md5('NUROISEA/anime-webui-colab')
-  key = to_md5(key)
-  count_url = f'https://api.counterapi.dev/v1/{namespace}/{key}/up'
-
-  try:
-    # why the fuck am i using curl here again?
-    # TODO: remove dependency to shell, use native python requests
-    run_shell(f'curl -X GET {count_url}')
-  except:
-    print('😖 counterapi.dev seems to be having an issue, disabled usage counting for now...')
-    disabled_logging = True
 
 def colab_memory_fix():
   commands = [
@@ -93,8 +65,6 @@ def install_webui(option):
     'latest-dev':  '-b dev https://github.com/AUTOMATIC1111/stable-diffusion-webui',
     'ui-redesign': 'https://github.com/anapnoe/stable-diffusion-webui-ux',
   }
-
-  log_usage(f'webui-version-{option}')
 
   if option == 'ui-redesign':
     print("✨ You are now using anapnoe's fork of the web UI! Layouts are different!")
@@ -123,8 +93,6 @@ def extensions_list(option,webui_version='stable',controlnet='none', only_contro
   # folder, just f to not clutter the strings
   f = extensions_folder
   ext_list = []
-
-  log_usage(f'extensions-version-{option}')
 
   extensions = {
     'lite': [
@@ -303,8 +271,6 @@ def patch_list():
 
 def controlnet_list(option,webui_version='stable',extensions_version='stable'):
   global controlnet_installed
-  
-  log_usage(f'controlnet-version-{option}')
 
   controlnet_models = {
     'none': [],
@@ -427,8 +393,6 @@ def arguments(model='', vae='', tunnel='gradio', ng_token='', ng_region='auto', 
       args.append(f'--ngrok-region {ng_region}')
   else:
     args.append(f'--{tunnel}')
-
-  log_usage(f'tunnel-{tunnel}')
   
   args_clean = list(filter(None, map(str.strip, args))) # thanks, chatgpt!
 
@@ -464,7 +428,6 @@ def output_to_gdrive(on_drive=False, drive_folder='AI/Generated'):
   dictionary_to_json(config_path, config_dictionary)
 
   if on_drive:
-    log_usage('gdrive-output')
     print('💾 Generations will be saved to Google Drive.')
     print('😢 This will make the saving cell pointless (for now).')
 

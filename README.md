@@ -186,10 +186,6 @@ Automatically downloads when selecting ControlNet models
 ## Models License
 - [CompVis' stable-diffusion-license](https://huggingface.co/spaces/CompVis/stable-diffusion-license)
 
-## Miscellaneous
-- [counterapi.dev](https://counterapi.dev/)
-  - for tracking the usage of the notebooks
-
 <!--
 #######################################################################################################################
 ##
